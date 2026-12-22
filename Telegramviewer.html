@@ -1832,6 +1832,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Try to open TGS file (which is a compressed JSON file in gzip format)
                 const inflatedData = window.pako.inflate(new Uint8Array(tgsData), { to: 'string' });
                 const lottieData = JSON.parse(inflatedData);
+                // Lottie puts font paths into <style> and <link> as is. Stickers have no text, so fonts are not needed.
+                delete lottieData.fonts;
                 
                 // Play button
                 const playButton = container.querySelector('.sticker-play-button');
@@ -4088,6 +4090,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             // Convert images to blob URLs for HTML export
             const tempContainer = element.cloneNode(true);
+            tempContainer.querySelectorAll('style, link, script').forEach(node => node.remove());
             
             // Handle attached images
             const images = tempContainer.querySelectorAll('.attachment img, .sticker img');
