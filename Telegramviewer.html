@@ -1834,6 +1834,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 const lottieData = JSON.parse(inflatedData);
                 // Lottie puts font paths into <style> and <link> as is. Stickers have no text, so fonts are not needed.
                 delete lottieData.fonts;
+                // Images would be fetched from any address the sticker names. Keep only nested animations.
+                lottieData.assets = (lottieData.assets || []).filter(asset => asset.layers);
                 
                 // Play button
                 const playButton = container.querySelector('.sticker-play-button');
