@@ -1708,6 +1708,16 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
+        // Escape text from the chat before it goes into an HTML template
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => `&#${char.charCodeAt(0)};`);
+        }
+
+        // Turn text into a JavaScript string that is safe inside a <script> element
+        function toScriptString(value) {
+            return JSON.stringify(String(value ?? '')).replace(/</g, '\\u003c');
+        }
+
         // Function to create downloadable format from media file
         function createDownloadableFile(mediaFile, fileName) {
             if (!mediaFile || !mediaFile.data) return null;
@@ -1857,7 +1867,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             `<span class="sticker-emoji">😀</span>`
                         }
                         <div class="sticker-info">Animated sticker</div>
-                        <a href="${downloadInfo.url}" download="${downloadInfo.fileName}" class="download-link">
+                        <a href="${downloadInfo.url}" download="${escapeHtml(downloadInfo.fileName)}" class="download-link">
                             <i class="fas fa-download"></i> Download sticker
                         </a>
                     </div>
@@ -1912,7 +1922,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             </div>
                             <div class="video-info">
                                 <p>Cannot display this video in browser</p>
-                                <a href="${downloadInfo.url}" download="${downloadInfo.fileName}" class="download-link">
+                                <a href="${downloadInfo.url}" download="${escapeHtml(downloadInfo.fileName)}" class="download-link">
                                     <i class="fas fa-download"></i> Download video
                                 </a>
                             </div>
@@ -1925,7 +1935,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     <i class="fas fa-video"></i>
                                 </div>
                                 <p>Cannot display this video in browser</p>
-                                <a href="${downloadInfo.url}" download="${downloadInfo.fileName}" class="download-link">
+                                <a href="${downloadInfo.url}" download="${escapeHtml(downloadInfo.fileName)}" class="download-link">
                                     <i class="fas fa-download"></i> Download video
                                 </a>
                             </div>
@@ -1974,10 +1984,10 @@ document.addEventListener('DOMContentLoaded', function() {
                                             <i class="${fileIcon}"></i>
                                         </div>
                                         <div class="file-info">
-                                            <div class="file-name">${mediaFile.name || 'File'}</div>
+                                            <div class="file-name">${escapeHtml(mediaFile.name || 'File')}</div>
                                             <div class="file-size">${fileSize}</div>
                                         </div>
-                                        <a href="${downloadInfo.url}" download="${downloadInfo.fileName}" class="download-button">
+                                        <a href="${downloadInfo.url}" download="${escapeHtml(downloadInfo.fileName)}" class="download-button">
                                             <i class="fas fa-download"></i>
                                         </a>
                                     </div>
@@ -2000,16 +2010,16 @@ document.addEventListener('DOMContentLoaded', function() {
                                                     <i class="${fileIcon}"></i>
                                                 </div>
                                                 <div class="file-info">
-                                                    <div class="file-name">${mediaFile.name || 'File'}</div>
+                                                    <div class="file-name">${escapeHtml(mediaFile.name || 'File')}</div>
                                                     <div class="file-size">${fileSize}</div>
                                                 </div>
-                                                <a href="${downloadInfo.url}" download="${downloadInfo.fileName}" class="download-button">
+                                                <a href="${downloadInfo.url}" download="${escapeHtml(downloadInfo.fileName)}" class="download-button">
                                                     <i class="fas fa-download"></i>
                                                 </a>
                                             </div>
                                         </div>
                                         <div class="file-preview" style="max-height: 200px; overflow: auto; background-color: var(--attachment-bg); padding: 10px; border-radius: 4px; direction: ltr; text-align: left; font-family: monospace; white-space: pre-wrap;">
-                                            ${text.substring(0, 1000)}${text.length > 1000 ? '...' : ''}
+                                            ${escapeHtml(text.substring(0, 1000))}${text.length > 1000 ? '...' : ''}
                                         </div>
                                     </div>
                                 `;
@@ -2036,10 +2046,10 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <i class="${fileIcon}"></i>
                             </div>
                             <div class="file-info">
-                                <div class="file-name">${mediaFile.name || 'File'}</div>
+                                <div class="file-name">${escapeHtml(mediaFile.name || 'File')}</div>
                                 <div class="file-size">${fileSize}</div>
                             </div>
-                            <a href="${downloadInfo.url}" download="${downloadInfo.fileName}" class="download-button">
+                            <a href="${downloadInfo.url}" download="${escapeHtml(downloadInfo.fileName)}" class="download-button">
                                 <i class="fas fa-download"></i>
                             </a>
                         </div>
@@ -2861,35 +2871,35 @@ document.addEventListener('DOMContentLoaded', function() {
                 let avatarContent = '';
                 
                 if (participant.avatar) {
-                    avatarContent = `<img src="${participant.avatar}" alt="${participant.name}">`;
+                    avatarContent = `<img src="${participant.avatar}" alt="${escapeHtml(participant.name)}">`;
                 } else {
-                    avatarContent = initialLetter;
+                    avatarContent = escapeHtml(initialLetter);
                 }
 
                 // Add indicator for current receiver and option to set as receiver
                 const isReceiver = id === currentReceiverId;
                 
                 participantsHtml += `
-                    <div class="participant-item" data-id="${id}">
+                    <div class="participant-item" data-id="${escapeHtml(id)}">
                         <div class="participant-avatar" style="background-color: ${participant.color}">
                             ${avatarContent}
                         </div>
                         <div class="participant-info">
                             <div class="participant-name">
                                 <span class="participant-color-preview" style="background-color: ${participant.color}"></span>
-                                ${participant.name}
-                                ${participant.username ? `(@${participant.username})` : ''}
+                                ${escapeHtml(participant.name)}
+                                ${participant.username ? `(@${escapeHtml(participant.username)})` : ''}
                                 ${isReceiver ? '<span style="color: #28a745; margin-right: 5px;"><i class="fas fa-user-check"></i> מקבל</span>' : ''}
                             </div>
                             <div class="color-picker-container">
                                 <span class="color-picker-label">צבע:</span>
                                 <input type="color" class="participant-color" value="${participant.color}" 
-                                    data-id="${id}" onchange="updateParticipantColor('${id}', this.value)">
+                                    data-id="${escapeHtml(id)}" onchange="updateParticipantColor(this.dataset.id, this.value)">
                             </div>
                         </div>
                         <div class="participant-actions">
                             <button class="participant-upload" 
-                                onclick="setAsReceiver('${id}')" 
+                                data-id="${escapeHtml(id)}" onclick="setAsReceiver(this.dataset.id)" 
                                 title="הגדר כמקבל" 
                                 ${isReceiver ? 'disabled' : ''}>
                                 <i class="fas fa-user-check"></i>
@@ -2897,10 +2907,10 @@ document.addEventListener('DOMContentLoaded', function() {
                             <label class="participant-upload">
                                 <i class="fas fa-image"></i>
                                 <input type="file" accept="image/*" style="display: none;" 
-                                    data-id="${id}" onchange="handleParticipantAvatarUpload(event, '${id}')">
+                                    data-id="${escapeHtml(id)}" onchange="handleParticipantAvatarUpload(event, this.dataset.id)">
                             </label>
                             <button class="remove-image-btn" 
-                                onclick="removeParticipantAvatar('${id}')" 
+                                data-id="${escapeHtml(id)}" onclick="removeParticipantAvatar(this.dataset.id)" 
                                 style="display: ${participant.avatar ? 'inline-block' : 'none'};">
                                 <i class="fas fa-trash"></i>
                             </button>
@@ -3123,7 +3133,7 @@ document.addEventListener('DOMContentLoaded', function() {
     if (appSettings.profileImage) {
         avatarContent = `<img src="${appSettings.profileImage}" alt="תמונת פרופיל">`;
     } else {
-        avatarContent = firstLetter;
+        avatarContent = escapeHtml(firstLetter);
     }
     
     // Add specific Telegram info
@@ -3144,7 +3154,7 @@ document.addEventListener('DOMContentLoaded', function() {
         <div class="chat-header">
             <div class="avatar">${avatarContent}</div>
             <div class="chat-info">
-                <h2>${chatData.name}</h2>
+                <h2>${escapeHtml(chatData.name)}</h2>
                 <p>${chatTypeInfo}</p>
             </div>
         </div>
@@ -3169,7 +3179,7 @@ document.addEventListener('DOMContentLoaded', function() {
             currentDate = message.date;
             const dateHeader = document.createElement('div');
             dateHeader.className = 'date-header';
-            dateHeader.innerHTML = `<span>${currentDate}</span>`;
+            dateHeader.innerHTML = `<span>${escapeHtml(currentDate)}</span>`;
             messagesContainer.appendChild(dateHeader);
         }
         
@@ -3177,7 +3187,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (message.type === 'service') {
             const serviceElement = document.createElement('div');
             serviceElement.className = 'service-message';
-            serviceElement.innerHTML = `<span>${message.text}</span>`;
+            serviceElement.innerHTML = `<span>${escapeHtml(message.text)}</span>`;
             messagesContainer.appendChild(serviceElement);
             return;
         }
@@ -3219,7 +3229,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (message.forwarded && message.forwarded_from) {
             const forwardedElement = document.createElement('div');
             forwardedElement.className = 'message-note message-forwarded';
-            forwardedElement.innerHTML = `Forwarded from ${message.forwarded_from}`;
+            forwardedElement.innerHTML = `Forwarded from ${escapeHtml(message.forwarded_from)}`;
             bubble.appendChild(forwardedElement);
         }
         
@@ -3234,13 +3244,13 @@ document.addEventListener('DOMContentLoaded', function() {
             if (originalMessage) {
     const replySender = originalMessage.sender || 'Unknown';
     
-    let replyContent = originalMessage.text || 
+    let replyContent = escapeHtml(originalMessage.text) || 
         (originalMessage.mediaType === 'photo' 
             ? `<img src="${findMediaFile(originalMessage).data}" style="max-width: 50px; max-height: 50px; object-fit: cover;">` 
-            : `[${originalMessage.mediaType}]`);
+            : `[${escapeHtml(originalMessage.mediaType)}]`);
     
     replyElement.innerHTML = `
-        <div class="reply-sender">${replySender}</div>
+        <div class="reply-sender">${escapeHtml(replySender)}</div>
         <div class="reply-content">${replyContent}</div>
     `;
             } else {
@@ -3278,8 +3288,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 reactionsElement.innerHTML += `
                     <div class="reaction">
-                        <span class="emoji">${emoji}</span>
-                        <span class="count">${count}</span>
+                        <span class="emoji">${escapeHtml(emoji)}</span>
+                        <span class="count">${escapeHtml(count)}</span>
                     </div>
                 `;
             });
@@ -3299,7 +3309,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (message.views && message.views > 0 && (chatData.type === 'channel' || chatData.type === 'supergroup')) {
             const viewsElement = document.createElement('span');
             viewsElement.className = 'message-views';
-            viewsElement.innerHTML = `<i class="fas fa-eye"></i> ${message.views}`;
+            viewsElement.innerHTML = `<i class="fas fa-eye"></i> ${escapeHtml(message.views)}`;
             bubble.appendChild(viewsElement);
         }
         
@@ -3352,7 +3362,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                     <div class="heic-container">
                                         <img src="${thumbFile.data}" alt="Preview (HEIC)" class="attachment-image">
                                         <div class="heic-info">HEIC file - not directly supported in browser</div>
-                                        <a href="${downloadInfo.url}" download="${downloadInfo.fileName}" class="download-link">
+                                        <a href="${downloadInfo.url}" download="${escapeHtml(downloadInfo.fileName)}" class="download-link">
                                             <i class="fas fa-download"></i> Download original image
                                         </a>
                                     </div>
@@ -3361,8 +3371,8 @@ document.addEventListener('DOMContentLoaded', function() {
                                 mediaContainer.innerHTML = `
                                     <div class="attachment-file">
                                         <i class="fas fa-image"></i>
-                                        <span>HEIC image (${mediaFile.name || 'image'})</span>
-                                        <a href="${downloadInfo.url}" download="${downloadInfo.fileName}" class="download-link">
+                                        <span>HEIC image (${escapeHtml(mediaFile.name || 'image')})</span>
+                                        <a href="${downloadInfo.url}" download="${escapeHtml(downloadInfo.fileName)}" class="download-link">
                                             <i class="fas fa-download"></i> Download original image
                                         </a>
                                     </div>
@@ -3389,7 +3399,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             mediaContainer.innerHTML = `
                                 <div class="attachment-file">
                                     <i class="fas fa-image"></i>
-                                    <span>Image (${message.file_name || 'File not found'})</span>
+                                    <span>Image (${escapeHtml(message.file_name || 'File not found')})</span>
                                 </div>
                             `;
                         }
@@ -3432,14 +3442,14 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <div class="video-thumbnail">
                                     <img src="${thumbFile.data}" alt="Video preview" class="attachment-image">
                                     <div class="video-play-icon"><i class="fas fa-play-circle"></i></div>
-                                    <div class="video-info">Cannot display video: ${message.file_name || message.file || 'Video file'}</div>
+                                    <div class="video-info">Cannot display video: ${escapeHtml(message.file_name || message.file || 'Video file')}</div>
                                 </div>
                             `;
                         } else {
                             mediaContainer.innerHTML = `
                                 <div class="attachment-file">
                                     <i class="fas fa-video"></i>
-                                    <span>Video (${message.file_name || message.file || 'File not found'})</span>
+                                    <span>Video (${escapeHtml(message.file_name || message.file || 'File not found')})</span>
                                 </div>
                             `;
                         }
@@ -3473,7 +3483,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             const emoji = message.sticker_emoji || '😊';
                             mediaContainer.innerHTML = `
                                 <div class="sticker-placeholder">
-                                    <span class="sticker-emoji">${emoji}</span>
+                                    <span class="sticker-emoji">${escapeHtml(emoji)}</span>
                                     <span>Sticker</span>
                                 </div>
                             `;
@@ -3496,7 +3506,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     } else {
                         mediaContainer.innerHTML = `
                             <i class="fas fa-microphone"></i>
-                            <span>Voice message (${message.file_name || message.file || 'File not found'})</span>
+                            <span>Voice message (${escapeHtml(message.file_name || message.file || 'File not found')})</span>
                         `;
                     }
                     break;
@@ -3514,7 +3524,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 <i class="fas fa-file"></i>
                             </div>
                             <div class="document-info">
-                                <div class="document-title">${fileName || 'File'}</div>
+                                <div class="document-title">${escapeHtml(fileName || 'File')}</div>
                                 <div class="document-status">(File not found)</div>
                             </div>
                         `;
@@ -3543,7 +3553,7 @@ document.addEventListener('DOMContentLoaded', function() {
                             mediaContainer.innerHTML = `
                                 <div class="attachment-file">
                                     <i class="fas fa-circle"></i>
-                                    <span>Round video message (${message.file_name || message.file || 'File not found'})</span>
+                                    <span>Round video message (${escapeHtml(message.file_name || message.file || 'File not found')})</span>
                                 </div>
                             `;
                         }
@@ -3561,8 +3571,8 @@ document.addEventListener('DOMContentLoaded', function() {
                                     <i class="fas fa-user"></i>
                                 </div>
                                 <div class="contact-details">
-                                    <div class="contact-name">${fullName || 'Contact'}</div>
-                                    ${contact.phone_number ? `<div class="contact-phone">${contact.phone_number}</div>` : ''}
+                                    <div class="contact-name">${escapeHtml(fullName || 'Contact')}</div>
+                                    ${contact.phone_number ? `<div class="contact-phone">${escapeHtml(contact.phone_number)}</div>` : ''}
                                 </div>
                             </div>
                         `;
@@ -3580,14 +3590,14 @@ document.addEventListener('DOMContentLoaded', function() {
                     mediaContainer.className = 'location-preview';
                     if (message.location) {
                         const location = message.location;
-                        const mapUrl = `https://www.openstreetmap.org/?mlat=${location.latitude}&mlon=${location.longitude}&zoom=15`;
+                        const mapUrl = `https://www.openstreetmap.org/?mlat=${encodeURIComponent(location.latitude)}&mlon=${encodeURIComponent(location.longitude)}&zoom=15`;
                         
                         mediaContainer.innerHTML = `
                             <div class="location-box">
                                 <i class="fas fa-map-marker-alt"></i>
                                 <div class="location-info">
                                     <div>Location:</div>
-                                    <div class="location-coordinates">${location.latitude}, ${location.longitude}</div>
+                                    <div class="location-coordinates">${escapeHtml(location.latitude)}, ${escapeHtml(location.longitude)}</div>
                                     <a href="${mapUrl}" target="_blank" class="location-link">Open in map</a>
                                 </div>
                             </div>
@@ -3615,7 +3625,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         mediaContainer.innerHTML = `
                             <div class="attachment-file">
                                 <i class="fas fa-music"></i>
-                                <span>Audio file (${message.file_name || message.file || 'File not found'})</span>
+                                <span>Audio file (${escapeHtml(message.file_name || message.file || 'File not found')})</span>
                             </div>
                         `;
                     }
@@ -3642,7 +3652,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         mediaContainer.innerHTML = `
                             <div class="attachment-file">
                                 <i class="fas fa-film"></i>
-                                <span>Animation (${message.file_name || message.file || 'File not found'})</span>
+                                <span>Animation (${escapeHtml(message.file_name || message.file || 'File not found')})</span>
                             </div>
                         `;
                     }
@@ -3659,8 +3669,8 @@ document.addEventListener('DOMContentLoaded', function() {
                             
                             pollOptions += `
                                 <div class="poll-option">
-                                    <div class="poll-option-text">${option.text}</div>
-                                    <div class="poll-option-votes">${option.voters} (${percentage}%)</div>
+                                    <div class="poll-option-text">${escapeHtml(option.text)}</div>
+                                    <div class="poll-option-votes">${escapeHtml(option.voters)} (${percentage}%)</div>
                                     <div class="poll-option-bar">
                                         <div class="poll-option-progress" style="width: ${percentage}%"></div>
                                     </div>
@@ -3670,9 +3680,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                     
                     mediaContainer.innerHTML = `
-                        <div class="poll-question">${message.poll ? message.poll.question : 'Poll'}</div>
+                        <div class="poll-question">${escapeHtml(message.poll ? message.poll.question : 'Poll')}</div>
                         ${pollOptions}
-                        <div class="poll-total">${message.poll ? `Total votes: ${message.poll.total_voters}` : ''}</div>
+                        <div class="poll-total">${message.poll ? `Total votes: ${escapeHtml(message.poll.total_voters)}` : ''}</div>
                     `;
                     break;
                     
@@ -4129,11 +4139,11 @@ document.addEventListener('DOMContentLoaded', function() {
             for (const [filename, mediaFile] of mediaStore.entries()) {
                 mediaCounter++;
                 mediaAssetsScript += `
-                    mediaStore.set('${filename.replace(/'/g, "\\'")}', {
+                    mediaStore.set(${toScriptString(filename)}, {
                         data: '${mediaFile.data.replace(/'/g, "\\'")}',
                         type: '${mediaFile.type}',
-                        name: '${filename.replace(/'/g, "\\'")}',
-                        path: '${(mediaFile.path || '').replace(/'/g, "\\'")}'
+                        name: ${toScriptString(filename)},
+                        path: ${toScriptString(mediaFile.path)}
                     });
                 `;
                 
@@ -4149,10 +4159,10 @@ document.addEventListener('DOMContentLoaded', function() {
             let participantsScript = '';
             for (const [id, participant] of participants.entries()) {
                 participantsScript += `
-                    participants.set('${id}', {
-                        id: '${id}',
-                        name: '${participant.name.replace(/'/g, "\\'")}',
-                        username: '${participant.username || ''}',
+                    participants.set(${toScriptString(id)}, {
+                        id: ${toScriptString(id)},
+                        name: ${toScriptString(participant.name)},
+                        username: ${toScriptString(participant.username)},
                         color: '${participant.color}'
                         ${participant.avatar ? `, avatar: '${participant.avatar.replace(/'/g, "\\'")}'` : ''}
                     });
@@ -4186,7 +4196,7 @@ settingsScript += `
     appSettings.reverseMessageSides = ${appSettings.reverseMessageSides};
     
     // Set current receiver ID
-    currentReceiverId = '${currentReceiverId || ''}';
+    currentReceiverId = ${toScriptString(currentReceiverId)};
 `;
 
 // ובמצב ש-htmlTemplate צריך לכלול:
@@ -4195,7 +4205,7 @@ const htmlTemplate = `<!DOCTYPE html>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telegram Chat - ${chatData.name}</title>
+    <title>Telegram Chat - ${escapeHtml(chatData.name)}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>${style}</style>
 </head>
@@ -4238,7 +4248,7 @@ const htmlTemplate = `<!DOCTYPE html>
     ${settingsScript}
     
     // Current receiver ID
-    let currentReceiverId = '${currentReceiverId || ''}';
+    let currentReceiverId = ${toScriptString(currentReceiverId)};
     
     // Open image in modal
     function openImageModal(src) {
